@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#38234f">
+<title>Priyo Churi & Rima's Kunafa</title>
+<style>
+:root{--purple:#38234f;--purple2:#56366f;--gold:#e4bd68;--cream:#fffaf0;--ink:#292333;--muted:#776f80;--line:#eadff0}
+*{box-sizing:border-box}body{margin:0;background:#f7f3f9;color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Bengali",sans-serif}
+header{background:linear-gradient(125deg,#2f1d43,#58366f);color:white;padding:20px 16px 18px;border-bottom:4px solid var(--gold)}
+.wrap{max-width:980px;margin:auto}header .brand{display:flex;align-items:center;gap:12px} .crown{font-size:30px;color:var(--gold)}
+h1{font-size:clamp(20px,4vw,29px);margin:0;color:#ffe2a0}header p{margin:5px 0 0;color:#eadff0;font-size:13px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.tab,button{border:0;border-radius:12px;padding:11px 14px;font-weight:700;cursor:pointer}
+.tab{background:#ffffff18;color:white;border:1px solid #ffffff30}.tab.active{background:var(--gold);color:#352342}
+main{max-width:980px;margin:18px auto;padding:0 14px}.hero{background:var(--cream);border:1px solid #efdfb8;border-radius:18px;padding:18px;margin-bottom:16px}
+.hero h2{margin:0 0 5px;color:var(--purple)}.hero p{margin:0;color:var(--muted)}
+.shop-switch{display:flex;gap:8px;margin:14px 0}.shop-switch button{flex:1;background:#eee6f2;color:var(--purple)}.shop-switch button.active{background:var(--purple);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:13px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 3px 12px #39244a0b}
+.art{height:125px;display:grid;place-items:center;background:linear-gradient(135deg,#eee2f3,#fff3d6);font-size:54px}
+.info{padding:13px}.info h3{margin:0 0 5px;font-size:17px}.muted{color:var(--muted);font-size:13px}.price{font-weight:800;color:#754c19;margin:9px 0}
+button.primary{background:var(--purple);color:white}button.gold{background:var(--gold);color:#38234f}button.light{background:#eee6f2;color:var(--purple)}button.danger{background:#fce6e6;color:#9b2727}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #d9cddd;border-radius:10px;margin:5px 0 12px;font:inherit;background:white}
+label{font-size:13px;font-weight:700;color:var(--purple)}.field{min-width:0;flex:1}
+.actions{display:flex;gap:7px;flex-wrap:wrap}.hidden{display:none!important}
+small.note{display:block;color:var(--muted);line-height:1.55;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.badge{background:#f4e9cb;color:#654a17;border-radius:20px;padding:4px 8px;font-size:11px;font-weight:700}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#2f1d43;color:white;padding:12px 17px;border-radius:12px;display:none;z-index:5;max-width:90%;box-shadow:0 5px 20px #0003}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="brand"><div class="crown">♛</div><div><h1>Priyo Churi &amp; Rima's Kunafa</h1><p>দুইটি পছন্দের শপ, এক জায়গায় 💜</p></div></div>
+ <nav><button class="tab active" data-view="shop">শপ</button><button class="tab" data-view="cart">কার্ট <span id="cartCount">0</span></button><button class="tab" data-view="admin">অ্যাডমিন</button></nav>
+</div></header>
+<main>
+<section id="shopView">
+ <div class="hero"><h2>স্বাগতম! 💜</h2><p>আপনার পছন্দের চুড়ি, জুয়েলারি ও মজাদার কুনাফা অর্ডার করুন।</p></div>
+ <div class="shop-switch"><button class="active" data-shop="jewelry">চুড়ি ও জুয়েলারি</button><button data-shop="kunafa">Rima's Kunafa</button></div>
+ <div id="products" class="grid"></div>
+</section>
+<section id="cartView" class="hidden">
+ <div class="hero"><h2>আপনার কার্ট</h2><p>অর্ডার দেওয়ার আগে পণ্য ও পরিমাণ যাচাই করুন।</p></div>
+ <div id="cartItems" class="panel"></div>
+ <div class="panel">
+ <h3>ডেলিভারি তথ্য</h3>
+ <label>আপনার নাম</label><input id="custName" placeholder="নাম লিখুন">
+ <label>মোবাইল নম্বর</label><input id="custPhone" placeholder="01XXXXXXXXX" inputmode="tel">
+ <label>ডেলিভারি ঠিকানা</label><textarea id="custAddress" rows="2" placeholder="সম্পূর্ণ ঠিকানা লিখুন"></textarea>
+ <label>অতিরিক্ত নোট / কাস্টমাইজেশন</label><textarea id="custNote" rows="2" placeholder="সাইজ, রং বা বিশেষ নির্দেশনা"></textarea>
+ <div class="row between"><strong>মোট: ৳<span id="total">0</span></strong><button class="primary" onclick="placeOrder()">অর্ডার নিশ্চিত করুন</button></div>
+ <small class="note">এটি প্রাথমিক ডেমো: অর্ডার এই ডিভাইসের ব্রাউজারে সংরক্ষিত হবে। এখনো অনলাইন সার্ভার বা পেমেন্ট গেটওয়ে যুক্ত নেই।</small>
+ </div>
+</section>
+<section id="adminView" class="hidden">
+ <div class="hero"><h2>অ্যাডমিন প্যানেল</h2><p>অনুমতি অনুযায়ী অর্ডার ও পণ্য পরিচালনা করুন।</p></div>
+ <div id="loginPanel" class="panel">
+  <h3>অ্যাডমিন লগইন</h3>
+  <label>মোবাইল নম্বর</label><input id="loginPhone" value="01401981001" inputmode="tel">
+  <label>পাসওয়ার্ড</label><input id="loginPass" type="password" placeholder="ডেমো পাসওয়ার্ড: 123456">
+  <button class="primary" onclick="login()">লগইন</button>
+  <small class="note">ডেমো Super Admin: 01401981001 / 123456। বাস্তব ব্যবহারের আগে নিরাপদ সার্ভার-ভিত্তিক লগইন সেটআপ করতে হবে।</small>
+ </div>
+ <div id="adminPanel" class="hidden">
+  <div class="panel row between"><div><strong id="adminWelcome"></strong><div class="muted" id="adminRole"></div></div><button class="light" onclick="logout()">লগআউট</button></div>
+  <div class="row">
+   <button class="light" onclick="showAdminTab('orders')">অর্ডার</button>
+   <button class="light" onclick="showAdminTab('products')">পণ্য</button>
+   <button class="light" onclick="showAdminTab('staff')">কর্মী</button>
+  </div>
+  <div id="adminOrders" class="panel"></div>
+  <div id="adminProducts" class="panel hidden"></div>
+  <div id="adminStaff" class="panel hidden"></div>
+ </div>
+</section>
+</main>
+<footer>Priyo Churi &amp; Rima's Kunafa · Purple &amp; Gold</footer><div id="toast"></div>
+<script>
+const seed=[
+{id:1,shop:'jewelry',name:'কুন্দন চুড়ি',desc:'কাস্টম ডিজাইন ও বিভিন্ন সাইজ',price:0,emoji:'💜'},
+{id:2,shop:'jewelry',name:'কাপড়ের চুড়ি',desc:'নিজের পছন্দমতো রং ও সাইজ',price:0,emoji:'✨'},
+{id:3,shop:'jewelry',name:'কানের দুল',desc:'দৈনন্দিন ও উৎসবের কালেকশন',price:0,emoji:'💎'},
+{id:4,shop:'kunafa',name:'Classic Kunafa',desc:'দাম ও পরিমাণ শপ থেকে নিশ্চিত করুন',price:0,emoji:'🍮'},
+{id:5,shop:'kunafa',name:'Chocolate Kunafa',desc:'চকলেটের মজাদার স্বাদ',price:0,emoji:'🍫'}
+];
+let products=JSON.parse(localStorage.getItem('pr_products')||'null')||seed;
+let cart=JSON.parse(localStorage.getItem('pr_cart')||'[]'),orders=JSON.parse(localStorage.getItem('pr_orders')||'[]');
+let staff=JSON.parse(localStorage.getItem('pr_staff')||'[]'),current=null,currentShop='jewelry';
+const save=()=>{localStorage.setItem('pr_products',JSON.stringify(products));localStorage.setItem('pr_cart',JSON.stringify(cart));localStorage.setItem('pr_orders',JSON.stringify(orders));localStorage.setItem('pr_staff',JSON.stringify(staff))};
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>view(b.dataset.view));
+function view(v){['shop','cart','admin'].forEach(x=>document.getElementById(x+'View').classList.toggle('hidden',x!==v));document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.view===v));if(v==='cart')renderCart()}
+document.querySelectorAll('[data-shop]').forEach(b=>b.onclick=()=>{currentShop=b.dataset.shop;document.querySelectorAll('[data-shop]').forEach(x=>x.classList.toggle('active',x===b));renderProducts()});
+function renderProducts(){let list=products.filter(p=>p.shop===currentShop);document.getElementById('products').innerHTML=list.map(p=>`<article class="card"><div class="art">${p.emoji||'🛍️'}</div><div class="info"><h3>${esc(p.name)}</h3><div class="muted">${esc(p.desc||'')}</div><div class="price">${p.price?`৳${p.price}`:'দাম জানতে যোগাযোগ করুন'}</div><button class="primary" onclick="addCart(${p.id})">কার্টে যোগ করুন</button></div></article>`).join('')||'<p>এখনো কোনো পণ্য যোগ করা হয়নি।</p>'}
+function addCart(id){let p=products.find(x=>x.id===id);let c=cart.find(x=>x.id===id);if(c)c.qty++;else cart.push({id,qty:1});save();count();toast('কার্টে যোগ হয়েছে')}
+function count(){document.getElementById('cartCount').textContent=cart.reduce((a,b)=>a+b.qty,0)} 
+function renderCart(){let box=document.getElementById('cartItems'),total=0;if(!cart.length){box.innerHTML='কার্ট খালি। শপ থেকে পণ্য যোগ করুন।'}else{box.innerHTML=cart.map(c=>{let p=products.find(x=>x.id===c.id);if(!p)return'';total+=p.price*c.qty;return `<div class="row between"><div><b>${esc(p.name)}</b><div class="muted">৳${p.price} × ${c.qty}</div></div><div class="actions"><button class="light" onclick="qty(${p.id},-1)">−</button><button class="light" onclick="qty(${p.id},1)">+</button><button class="danger" onclick="removeCart(${p.id})">×</button></div></div><hr style="border:0;border-top:1px solid #eee;margin:12px 0">`}).join('')}document.getElementById('total').textContent=total}
+function qty(id,n){let c=cart.find(x=>x.id===id);if(c){c.qty+=n;if(c.qty<1)cart=cart.filter(x=>x.id!==id)}save();count();renderCart()}
+function removeCart(id){cart=cart.filter(x=>x.id!==id);save();count();renderCart()}
+function placeOrder(){let name=document.getElementById('custName').value.trim(),phone=document.getElementById('custPhone').value.trim(),address=document.getElementById('custAddress').value.trim();if(!cart.length)return toast('কার্ট খালি');if(!name||!phone||!address)return toast('নাম, ফোন ও ঠিকানা পূরণ করুন');orders.unshift({id:Date.now(),name,phone,address,note:document.getElementById('custNote').value,items:cart.map(c=>({...c})),status:'নতুন',date:new Date().toLocaleString('bn-BD')});cart=[];save();count();renderCart();toast('ডেমো অর্ডার সংরক্ষিত হয়েছে')}
+function login(){let ph=document.getElementById('loginPhone').value.trim(),pw=document.getElementById('loginPass').value; if(ph==='01401981001'&&pw==='123456')current={phone:ph,role:'Super Admin'};else{let s=staff.find(x=>x.phone===ph&&x.pass===pw);if(s)current=s}if(!current)return toast('লগইন তথ্য সঠিক নয়');document.getElementById('loginPanel').classList.add('hidden');document.getElementById('adminPanel').classList.remove('hidden');document.getElementById('adminWelcome').textContent=current.phone;document.getElementById('adminRole').textContent=current.role;renderAdmin();showAdminTab(current.role==='Product Manager'?'products':'orders')}
+function logout(){current=null;document.getElementById('adminPanel').classList.add('hidden');document.getElementById('loginPanel').classList.remove('hidden');document.getElementById('loginPass').value=''}
+function showAdminTab(t){['orders','products','staff'].forEach(x=>document.getElementById('admin'+cap(x)).classList.toggle('hidden',x!==t));renderAdmin()}
+function cap(s){return s[0].toUpperCase()+s.slice(1)}
+function renderAdmin(){if(!current)return;
+ document.getElementById('adminOrders').innerHTML='<h3>অর্ডারসমূহ</h3>'+(orders.length?orders.map(o=>`<div class="panel"><div class="row between"><b>#${o.id.toString().slice(-6)} · ${esc(o.name)}</b><span class="badge">${esc(o.status)}</span></div><div class="muted">${esc(o.phone)} · ${esc(o.address)}</div><p>${o.items.map(i=>{let p=products.find(x=>x.id===i.id);return (p?esc(p.name):'পণ্য')+' × '+i.qty}).join(', ')}</p><div class="actions">${['নতুন','প্রসেসিং','ডেলিভারিতে','সম্পন্ন','বাতিল'].map(s=>`<button class="light" onclick="status(${o.id},'${s}')">${s}</button>`).join('')}</div></div>`).join(''):'এখনো কোনো অর্ডার নেই।');
+ document.getElementById('adminProducts').innerHTML='<h3>পণ্য পরিচালনা</h3><div class="row"><div class="field"><label>পণ্যের নাম</label><input id="pn" placeholder="পণ্যের নাম"></div><div class="field"><label>দাম (৳)</label><input id="pp" type="number" min="0" placeholder="0"></div></div><label>শপ</label><select id="ps"><option value="jewelry">চুড়ি ও জুয়েলারি</option><option value="kunafa">Kunafa</option></select><label>বিবরণ</label><input id="pd" placeholder="পণ্যের বিবরণ"><button class="primary" onclick="addProduct()">পণ্য যোগ করুন</button><hr>${products.map(p=>`<div class="row between"><span>${esc(p.name)} · ৳${p.price}</span>${current.role!=='Order Manager'?`<button class="danger" onclick="delProduct(${p.id})">মুছুন</button>`:''}</div>`).join('<hr>')}`;
+ document.getElementById('adminStaff').innerHTML='<h3>কর্মী অ্যাকাউন্ট</h3><p class="muted">শুধু Super Admin নতুন কর্মী যোগ করতে পারবেন।</p>'+(current.role==='Super Admin'?`<label>মোবাইল</label><input id="sp" placeholder="01XXXXXXXXX"><label>পাসওয়ার্ড</label><input id="sk" type="password" placeholder="অন্তত ৬ অক্ষর"><label>ভূমিকা</label><select id="sr"><option>Order Manager</option><option>Product Manager</option></select><button class="primary" onclick="addStaff()">কর্মী যোগ করুন</button><hr>${staff.map(s=>`<p>${esc(s.phone)} — ${esc(s.role)} <button class="danger" onclick="delStaff('${s.phone}')">মুছুন</button></p>`).join('')}`:'এই অংশ ব্যবহারের অনুমতি নেই।');
+}
+function status(id,s){if(current.role==='Product Manager')return toast('আপনার অনুমতি নেই');let o=orders.find(x=>x.id===id);if(o){o.status=s;save();renderAdmin();toast('অর্ডার আপডেট হয়েছে')}}
+function addProduct(){if(current.role==='Order Manager')return toast('আপনার অনুমতি নেই');let name=document.getElementById('pn').value.trim();if(!name)return toast('পণ্যের নাম দিন');products.push({id:Date.now(),shop:document.getElementById('ps').value,name,price:Number(document.getElementById('pp').value)||0,desc:document.getElementById('pd').value,emoji:document.getElementById('ps').value==='kunafa'?'🍫':'💜'});save();renderProducts();renderAdmin();toast('পণ্য যোগ হয়েছে')}
+function delProduct(id){if(current.role==='Order Manager')return toast('অনুমতি নেই');products=products.filter(p=>p.id!==id);save();renderProducts();renderAdmin()}
+function addStaff(){if(current.role!=='Super Admin')return toast('অনুমতি নেই');if(!document.getElementById('sp').value.trim()||document.getElementById('sk').value.length<6)return toast('মোবাইল ও ৬ অক্ষরের পাসওয়ার্ড দিন');if(staff.some(s=>s.phone===document.getElementById('sp').value.trim()))return toast('এই নম্বর আগে আছে');staff.push({phone:document.getElementById('sp').value.trim(),pass:document.getElementById('sk').value,role:document.getElementById('sr').value});save();renderAdmin();toast('কর্মী যোগ হয়েছে')}
+function delStaff(phone){if(current.role!=='Super Admin')return;staff=staff.filter(s=>s.phone!==phone);save();renderAdmin()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+renderProducts();count();
+</script></body></html>
